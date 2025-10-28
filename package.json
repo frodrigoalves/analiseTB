@@ -8,10 +8,12 @@
     "build": "npm --prefix analisetb run build",
     "test": "npm --prefix analisetb test",
     "dev": "netlify dev",
-    "deploy": "netlify deploy --prod",
+    "predeploy": "npm run build",
+    "deploy": "netlify deploy --prod --dir analisetb/build --functions netlify/functions",
     "db:generate": "drizzle-kit generate:pg",
     "db:push": "drizzle-kit push:pg",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "seed:coffee": "node scripts/seed-coffee.mjs"
   },
   "dependencies": {
     "@netlify/functions": "^2.4.0",

@@ -15,6 +15,9 @@ export async function handler(event) {
   }
 
   try {
+    if (!process.env.DATABASE_URL) {
+      return { statusCode: 500, headers, body: JSON.stringify({ error: 'DATABASE_URL não configurada' }) };
+    }
     const sql = neon(process.env.DATABASE_URL);
     const db = drizzle(sql);
 
@@ -33,4 +36,3 @@ export async function handler(event) {
     return { statusCode: 500, headers, body: JSON.stringify({ error: error.message }) };
   }
 }
-

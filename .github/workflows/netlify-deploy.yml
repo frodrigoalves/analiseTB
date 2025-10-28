@@ -1,0 +1,30 @@
+name: Netlify Deploy
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Install root deps
+        run: npm ci
+
+      - name: Install app deps
+        run: npm ci --prefix analisetb
+
+      - name: Build app
+        run: npm run build
+
+      - name: Deploy to Netlify
+        run: npx netlify-cli@^17 deploy --prod --dir analisetb/build --functions netlify/functions --auth ${{ secrets.NETLIFY_AUTH_TOKEN }} --site ${{ secrets.NETLIFY_SITE_ID }}

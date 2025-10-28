@@ -3,8 +3,6 @@ import { drizzle } from 'drizzle-orm/neon-http';
 import { sinistros } from '../../drizzle/schema.js';
 import OpenAI from 'openai';
 
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-
 const SYSTEM_PROMPT = `Você é um assistente GPT especializado em engenharia mecânica, com foco em análise de sinistros veiculares.
 
 Analise seguindo estes 7 pontos:
@@ -52,6 +50,10 @@ export async function handler(event) {
   }
 
   try {
+    if (!process.env.OPENAI_API_KEY) {
+      return { statusCode: 500, headers, body: JSON.stringify({ error: 'OPENAI_API_KEY não configurada' }) };
+    }
+    const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
     const data = JSON.parse(event.body || '{}');
     const { dataHora, local, onibus, motorista, terceiro, testemunhas, descricao } = data;
 
@@ -66,6 +68,9 @@ export async function handler(event) {
       };
     }
 
+    if (!process.env.DATABASE_URL) {
+      return { statusCode: 500, headers, body: JSON.stringify({ error: 'DATABASE_URL não configurada' }) };
+    }
     const sql = neon(process.env.DATABASE_URL);
     const db = drizzle(sql);
 
@@ -138,4 +143,3 @@ Realize análise técnica completa seguindo os 7 pontos. Retorne APENAS JSON.`;
     };
   }
 }
-
